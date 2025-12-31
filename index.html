@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Talks Today</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+:root {
+    --primary-bg: #f4f7f6;
+    --card-bg: #ffffff;
+    --text-color: #333;
+    --header-bg: #2c3e50;
+    --header-text: #ecf0f1;
+    --accent-color: #3498db;
+    --break-bg: #e0e0e0;
+    --border-color: #dddddd;
+    --shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--primary-bg);
+    color: var(--text-color);
+    line-height: 1.6;
+}
+
+header {
+    background-color: var(--header-bg);
+    color: var(--header-text);
+    padding: 2rem 1rem;
+    text-align: center;
+}
+
+header h1 {
+    margin: 0;
+    font-weight: 700;
+}
+
+main {
+    max-width: 900px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+.search-container {
+    margin-bottom: 2rem;
+    display: flex;
+}
+
+#category-search {
+    width: 100%;
+    padding: 0.8rem;
+    font-size: 1rem;
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    box-shadow: inset 0 1px 3px rgba(0,0,0,0.06);
+}
+
+#schedule-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.schedule-slot {
+    background-color: var(--card-bg);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    display: flex;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.schedule-slot.hidden {
+    display: none;
+}
+
+.schedule-slot:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+}
+
+.time-info {
+    background-color: var(--accent-color);
+    color: white;
+    padding: 1.5rem;
+    text-align: center;
+    min-width: 100px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-weight: 700;
+}
+
+.time-info .end-time {
+    font-size: 0.9em;
+    opacity: 0.8;
+}
+
+.slot-details {
+    padding: 1.5rem;
+    flex-grow: 1;
+}
+
+.talk-title {
+    margin-top: 0;
+    color: var(--accent-color);
+}
+
+.speakers {
+    font-style: italic;
+    color: #555;
+    margin-bottom: 1rem;
+}
+
+.categories {
+    margin-bottom: 1rem;
+}
+
+.category-tag {
+    display: inline-block;
+    background-color: #ecf0f1;
+    color: #7f8c8d;
+    padding: 0.3rem 0.6rem;
+    border-radius: 15px;
+    font-size: 0.8em;
+    margin-right: 0.5rem;
+}
+
+.description {
+    font-weight: 300;
+}
+
+.schedule-slot.break {
+    background-color: var(--break-bg);
+    align-items: center;
+}
+
+.schedule-slot.break .time-info {
+    background-color: #7f8c8d;
+}
+
+.schedule-slot.break .talk-title {
+    color: #333;
+    text-align: center;
+    width: 100%;
+}
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Tech Talks Today</h1>
+        <p>A One-Day Virtual Conference on the Future of Technology</p>
+    </header>
+
+    <main>
+        <div class="search-container">
+            <input type="text" id="category-search" placeholder="Search by category (e.g., AI, Web)...">
+        </div>
+
+        <div id="schedule-container">
+            <!-- Schedule will be dynamically generated here -->
+        </div>
+    </main>
+
+    <template id="talk-template">
+        <div class="schedule-slot" data-categories="">
+            <div class="time-info">
+                <span class="start-time"></span>
+                <span class="end-time"></span>
+            </div>
+            <div class="slot-details">
+                <h2 class="talk-title"></h2>
+                <p class="speakers"></p>
+                <div class="categories"></div>
+                <p class="description"></p>
+            </div>
+        </div>
+    </template>
+
+    <template id="break-template">
+        <div class="schedule-slot break">
+            <div class="time-info">
+                <span class="start-time"></span>
+                <span class="end-time"></span>
+            </div>
+            <div class="slot-details">
+                <h2 class="talk-title"></h2>
+            </div>
+        </div>
+    </template>
+
+    <script>
+        // Embedded talk data
+        const talksData = [
+  {
+    "title": "The Quantum Leap of AI: A New Era of Computation",
+    "speakers": ["Dr. Aris Thorne"],
+    "categories": ["AI", "Quantum Computing", "Future Tech"],
+    "duration": 60,
+    "description": "Explore the revolutionary intersection of quantum mechanics and artificial intelligence, and what it means for the future of problem-solving."
+  },
+  {
+    "title": "Frontend Reimagined: The Rise of Micro-Frontends",
+    "speakers": ["Jian Li", "Maria Garcia"],
+    "categories": ["Web Development", "Architecture"],
+    "duration": 60,
+    "description": "A deep dive into the architectural shift towards micro-frontends, its benefits for large-scale applications, and best practices for implementation."
+  },
+  {
+    "title": "Securing the Cloud: Modern Threats and Proactive Defenses",
+    "speakers": ["Kenji Tanaka"],
+    "categories": ["Cybersecurity", "Cloud"],
+    "duration": 60,
+    "description": "Learn to identify and mitigate emerging security threats in cloud environments with a proactive, defense-in-depth strategy."
+  },
+  {
+    "title": "The Art of Data Storytelling: Visualizations that Persuade",
+    "speakers": ["Dr. Lena Petrova"],
+    "categories": ["Data Science", "Visualization"],
+    "duration": 60,
+    "description": "Discover how to transform raw data into compelling visual narratives that drive decision-making and communicate insights effectively."
+  },
+  {
+    "title": "Rust for the Modern Developer: Safety, Speed, and Concurrency",
+    "speakers": ["David Chen", "Emily White"],
+    "categories": ["Programming Languages", "Rust"],
+    "duration": 60,
+    "description": "An introduction to the Rust programming language, focusing on its core principles of memory safety, performance, and fearless concurrency."
+  },
+  {
+    "title": "Beyond the Screen: Crafting Engaging AR/VR Experiences",
+    "speakers": ["Zoe Williams"],
+    "categories": ["AR/VR", "UX/UI", "Future Tech"],
+    "duration": 60,
+    "description": "Step into the world of augmented and virtual reality. This talk covers the principles of designing immersive and intuitive user experiences."
+  }
+];
+
+        // Embedded script, modified to use the talksData variable instead of fetching
+        (function() {
+            document.addEventListener('DOMContentLoaded', () => {
+                const scheduleContainer = document.getElementById('schedule-container');
+                const talkTemplate = document.getElementById('talk-template');
+                const breakTemplate = document.getElementById('break-template');
+                const searchInput = document.getElementById('category-search');
+
+                const formatTime = (date) => {
+                    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+                };
+
+                const addMinutes = (date, minutes) => {
+                    return new Date(date.getTime() + minutes * 60000);
+                };
+
+                const renderBreak = (startTime, duration, title) => {
+                    const breakClone = breakTemplate.content.cloneNode(true);
+                    const startTimeEl = breakClone.querySelector('.start-time');
+                    const endTimeEl = breakClone.querySelector('.end-time');
+                    const titleEl = breakClone.querySelector('.talk-title');
+
+                    const endTime = addMinutes(startTime, duration);
+
+                    startTimeEl.textContent = formatTime(startTime);
+                    endTimeEl.textContent = formatTime(endTime);
+                    titleEl.textContent = title;
+
+                    scheduleContainer.appendChild(breakClone);
+                    return endTime;
+                };
+
+                const renderTalk = (talkData, startTime) => {
+                    const talkClone = talkTemplate.content.cloneNode(true);
+                    const slot = talkClone.querySelector('.schedule-slot');
+                    const startTimeEl = talkClone.querySelector('.start-time');
+                    const endTimeEl = talkClone.querySelector('.end-time');
+                    const titleEl = talkClone.querySelector('.talk-title');
+                    const speakersEl = talkClone.querySelector('.speakers');
+                    const categoriesEl = talkClone.querySelector('.categories');
+                    const descriptionEl = talkClone.querySelector('.description');
+
+                    const endTime = addMinutes(startTime, talkData.duration);
+                    
+                    slot.dataset.categories = talkData.categories.join(',').toLowerCase();
+                    startTimeEl.textContent = formatTime(startTime);
+                    endTimeEl.textContent = formatTime(endTime);
+                    titleEl.textContent = talkData.title;
+                    speakersEl.textContent = `By: ${talkData.speakers.join(', ')}`;
+                    descriptionEl.textContent = talkData.description;
+
+                    talkData.categories.forEach(cat => {
+                        const tag = document.createElement('span');
+                        tag.className = 'category-tag';
+                        tag.textContent = cat;
+                        categoriesEl.appendChild(tag);
+                    });
+
+                    scheduleContainer.appendChild(talkClone);
+                    return endTime;
+                };
+
+                const buildSchedule = (talks) => {
+                    let currentTime = new Date();
+                    currentTime.setHours(10, 0, 0, 0); // Event starts at 10:00 AM
+
+                    // Talk 1, 2, 3
+                    for (let i = 0; i < 3; i++) {
+                        currentTime = renderTalk(talks[i], currentTime);
+                        if (i < 2) {
+                            currentTime = renderBreak(currentTime, 10, 'Transition');
+                        }
+                    }
+
+                    // Lunch Break
+                    currentTime = renderBreak(currentTime, 60, 'Lunch Break');
+
+                    // Talk 4, 5, 6
+                    for (let i = 3; i < talks.length; i++) {
+                        currentTime = renderTalk(talks[i], currentTime);
+                        if (i < talks.length - 1) {
+                            currentTime = renderBreak(currentTime, 10, 'Transition');
+                        }
+                    }
+                };
+
+                const filterTalks = () => {
+                    const query = searchInput.value.toLowerCase().trim();
+                    const talkSlots = document.querySelectorAll('#schedule-container .schedule-slot:not(.break)');
+                    
+                    talkSlots.forEach(slot => {
+                        const categories = slot.dataset.categories || '';
+                        if (categories.includes(query)) {
+                            slot.classList.remove('hidden');
+                        } else {
+                            slot.classList.add('hidden');
+                        }
+                    });
+                };
+
+                buildSchedule(talksData);
+                searchInput.addEventListener('input', filterTalks);
+            });
+        })();
+    </script>
+</body>
+</html>
